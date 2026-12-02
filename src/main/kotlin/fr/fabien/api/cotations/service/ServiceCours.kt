@@ -53,14 +53,27 @@ class ServiceCours(
             ?: run { throw NotFoundException("ticker introuvable") }
     }
 
-    @Cacheable("getDerniersCoursPourUneValeur")
-    fun getDerniersCoursPourUneValeur(ticker: String, limit: Int): List<DtoDcpuvCoursAllege> {
+    @Cacheable("getDerniersCoursAllegesPourUneValeur")
+    fun getDerniersCoursAllegesPourUneValeur(ticker: String, limit: Int): List<DtoDcpuvCoursAllege> {
         return repositoryCours.queryLatestLightByTicker(ticker, limit.coerceAtMost(300))
             .map { objects ->
                 DtoDcpuvCoursAllege(
                     (objects[0] as LocalDate).format(DateTimeFormatter.ISO_LOCAL_DATE),
                     objects[1] as Double,
                     objects[2] as Long
+                )
+            }
+    }
+
+    @Cacheable("getDerniersCoursPourUneValeur")
+    fun getDerniersCoursPourUneValeur(ticker: String, limit: Int): List<DtoDcpuvCours> {
+        return repositoryCours.queryLatestByTicker(ticker, limit.coerceAtMost(300))
+            .map { cours ->
+                DtoDcpuvCours(
+                    cours.date.format(DateTimeFormatter.ISO_LOCAL_DATE),
+                    cours.ouverture, cours.plusHaut,
+                    cours.plusBas, cours.cloture, cours.volume,
+                    cours.moyennesMobiles
                 )
             }
     }
@@ -77,8 +90,8 @@ class ServiceCours(
             }
     }
 
-    @Cacheable("getDerniersCoursPourPlusieursValeurs")
-    fun getDerniersCoursPourPlusieursValeurs(tickers: Set<String>, limit: Int): List<DtoDcppvCours> {
+    @Cacheable("getDerniersCoursAllegesPourPlusieursValeurs")
+    fun getDerniersCoursAllegesPourPlusieursValeurs(tickers: Set<String>, limit: Int): List<DtoDcppvCours> {
         val dateMin = repositoryCours.queryDateByOffset(tickers, limit.dec()) ?: LocalDate.EPOCH;
         val coursAllegeByTicker: Map<String, List<DtoDcpuvCoursAllege>> =
             repositoryCours.queryLatestLightByTickers(tickers, dateMin)

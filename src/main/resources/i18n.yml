@@ -20,6 +20,13 @@ api:
         response:
           200: "Le cours"
           404: "Ticker introuvable"
+      getDerniersCoursAllegesPourUneValeur:
+        summary: "Récupération des derniers cours allégés d'une valeur identifiée par son ticker"
+        parameter:
+          ticker: "ticker identifiant la valeur"
+          limit: "nombre maximum de cours à récupérer"
+        response:
+          200: "Les cours"
       getDerniersCoursPourUneValeur:
         summary: "Récupération des derniers cours d'une valeur identifiée par son ticker"
         parameter:
@@ -35,8 +42,8 @@ api:
           limit: "nombre maximum de moyennes mobiles à récupérer"
         response:
           200: "Les moyennes mobiles"
-      getDerniersCoursPourPlusieursValeurs:
-        summary: "Récupération des derniers cours pour plusieurs valeurs identifiées par leur ticker"
+      getDerniersCoursAllegesPourPlusieursValeurs:
+        summary: "Récupération des derniers cours allégés pour plusieurs valeurs identifiées par leur ticker"
         parameter:
           tickers: "tickers identifiant les valeurs"
           limit: "nombre maximum de cours à récupérer"

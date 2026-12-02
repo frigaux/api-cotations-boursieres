@@ -81,6 +81,40 @@ class RestControllerCours(private val serviceCours: ServiceCours) {
         return serviceCours.getDernierCoursPourUneValeur(ticker)
     }
 
+    @Operation(summary = "\${api.cours.operation.getDerniersCoursAllegesPourUneValeur.summary}")
+    @ApiResponses(
+        value = [
+            ApiResponse(
+                responseCode = "200",
+                description = "\${api.cours.operation.getDerniersCoursAllegesPourUneValeur.response[200]}",
+                content = [Content(
+                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                    array = ArraySchema(schema = Schema(implementation = DtoDcpuvCoursAllege::class), minItems = 1)
+                )]
+            )
+        ]
+    )
+    @GetMapping(value = ["allege/{ticker}/{limit}"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    private fun getDerniersCoursAllegesPourUneValeur(
+        authentication: Authentication,
+        @Parameter(
+            description = "\${api.cours.operation.getDerniersCoursAllegesPourUneValeur.parameter.ticker}",
+            required = true,
+            example = "GLE"
+        )
+        @PathVariable ticker: String,
+        @Parameter(
+            description = "\${api.cours.operation.getDerniersCoursAllegesPourUneValeur.parameter.limit}",
+            required = true,
+            example = "30"
+        )
+        @Min(1)
+        @Max(300)
+        @PathVariable limit: Int
+    ): List<DtoDcpuvCoursAllege> {
+        return serviceCours.getDerniersCoursAllegesPourUneValeur(ticker, limit)
+    }
+
     @Operation(summary = "\${api.cours.operation.getDerniersCoursPourUneValeur.summary}")
     @ApiResponses(
         value = [
@@ -89,7 +123,7 @@ class RestControllerCours(private val serviceCours: ServiceCours) {
                 description = "\${api.cours.operation.getDerniersCoursPourUneValeur.response[200]}",
                 content = [Content(
                     mediaType = MediaType.APPLICATION_JSON_VALUE,
-                    array = ArraySchema(schema = Schema(implementation = DtoDcpuvCoursAllege::class), minItems = 1)
+                    array = ArraySchema(schema = Schema(implementation = DtoDcpuvCours::class), minItems = 1)
                 )]
             )
         ]
@@ -111,7 +145,7 @@ class RestControllerCours(private val serviceCours: ServiceCours) {
         @Min(1)
         @Max(300)
         @PathVariable limit: Int
-    ): List<DtoDcpuvCoursAllege> {
+    ): List<DtoDcpuvCours> {
         return serviceCours.getDerniersCoursPourUneValeur(ticker, limit)
     }
 
@@ -160,12 +194,12 @@ class RestControllerCours(private val serviceCours: ServiceCours) {
         return serviceCours.getDernieresMoyennesMobilesPourUneValeur(ticker, limit, nbJoursMM)
     }
 
-    @Operation(summary = "\${api.cours.operation.getDerniersCoursPourPlusieursValeurs.summary}")
+    @Operation(summary = "\${api.cours.operation.getDerniersCoursAllegesPourPlusieursValeurs.summary}")
     @ApiResponses(
         value = [
             ApiResponse(
                 responseCode = "200",
-                description = "\${api.cours.operation.getDerniersCoursPourPlusieursValeurs.response[200]}",
+                description = "\${api.cours.operation.getDerniersCoursAllegesPourPlusieursValeurs.response[200]}",
                 content = [Content(
                     mediaType = MediaType.APPLICATION_JSON_VALUE,
                     array = ArraySchema(schema = Schema(implementation = DtoDcppvCours::class), minItems = 1)
@@ -173,11 +207,11 @@ class RestControllerCours(private val serviceCours: ServiceCours) {
             )
         ]
     )
-    @GetMapping(value = ["tickers/{limit}"], produces = [MediaType.APPLICATION_JSON_VALUE])
-    private fun getDerniersCoursPourPlusieursValeurs(
+    @GetMapping(value = ["allege/tickers/{limit}"], produces = [MediaType.APPLICATION_JSON_VALUE])
+    private fun getDerniersCoursAllegesPourPlusieursValeurs(
         authentication: Authentication,
         @Parameter(
-            description = "\${api.cours.operation.getDerniersCoursPourPlusieursValeurs.parameter.limit}",
+            description = "\${api.cours.operation.getDerniersCoursAllegesPourPlusieursValeurs.parameter.limit}",
             required = true,
             example = "30"
         )
@@ -185,12 +219,12 @@ class RestControllerCours(private val serviceCours: ServiceCours) {
         @Max(300)
         @PathVariable limit: Int,
         @Parameter(
-            description = "\${api.cours.operation.getDerniersCoursPourPlusieursValeurs.parameter.tickers}",
+            description = "\${api.cours.operation.getDerniersCoursAllegesPourPlusieursValeurs.parameter.tickers}",
             required = true,
             example = "GLE, BNP"
         )
         @RequestParam tickers: Set<String>,
     ): List<DtoDcppvCours> {
-        return serviceCours.getDerniersCoursPourPlusieursValeurs(tickers, limit)
+        return serviceCours.getDerniersCoursAllegesPourPlusieursValeurs(tickers, limit)
     }
 }
